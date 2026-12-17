@@ -24,6 +24,16 @@ test('classifies disconnect reasons into explicit recovery actions', () => {
         action: 'pair-new-device',
         reason: 'bad-session'
     });
+    assert.deepEqual(classifyDisconnect(500, 'Stream Errored (ack)'), {
+        classification: 'transient',
+        action: 'reconnect',
+        reason: 'stream-errored'
+    });
+    assert.deepEqual(classifyDisconnect(500, 'Connection Failure'), {
+        classification: 'transient',
+        action: 'reconnect',
+        reason: 'connection-failure'
+    });
     assert.equal(classifyDisconnect(408, '').classification, 'transient');
     assert.equal(classifyDisconnect(515, '').action, 'reconnect');
     assert.equal(classifyDisconnect(undefined, 'Bad MAC while decrypting').reason, 'bad-mac');

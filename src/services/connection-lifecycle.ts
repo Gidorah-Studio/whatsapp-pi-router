@@ -84,6 +84,21 @@ export function classifyDisconnect(
     }
 
     if (statusCode === DisconnectReason.badSession || statusCode === 500) {
+        const lowerErr = errorMessage.toLowerCase();
+        if (lowerErr.includes('stream errored')) {
+            return {
+                classification: 'transient',
+                action: 'reconnect',
+                reason: 'stream-errored'
+            };
+        }
+        if (lowerErr.includes('connection failure')) {
+            return {
+                classification: 'transient',
+                action: 'reconnect',
+                reason: 'connection-failure'
+            };
+        }
         return {
             classification: 'reauth-required',
             action: 'pair-new-device',
